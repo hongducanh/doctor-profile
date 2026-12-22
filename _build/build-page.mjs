@@ -135,9 +135,9 @@ const jsonld = {
   "@graph": [
     { "@type": "Dentist", "@id": "https://greenfield.clinic/#clinic", name: "Greenfield Dental", telephone: "+84906621988", email: "hello@nhakhoagreenfield.com",
       address: { "@type": "PostalAddress", streetAddress: "95 Trung Hoa", addressLocality: "Cau Giay, Hanoi", addressCountry: "VN" },
-      openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], opens: "08:00", closes: "18:00" } },
+      openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], opens: "08:30", closes: "18:00" } },
     { "@type": "Physician", "@id": `${URL_}#physician`, name: `${D.name} (${D.nick})`, url: URL_, image: `${SITE}${dirOf(D.portrait)}/${D.portrait}-${Math.max(...portraitM.widths)}.webp`,
-      medicalSpecialty: ALL[D.key].specialty, telephone: "+84906621988", parentOrganization: { "@id": "https://greenfield.clinic/#clinic" } },
+      medicalSpecialty: "https://schema.org/Dentistry", telephone: "+84906621988", parentOrganization: { "@id": "https://greenfield.clinic/#clinic" } },
     { "@type": "Person", "@id": `${URL_}#person`, name: D.name, alternateName: D.nick, jobTitle: D.jobTitle, url: URL_,
       image: `${SITE}${dirOf(D.portrait)}/${D.portrait}-${Math.max(...portraitM.widths)}.webp`,
       alumniOf: D.alumni.map((n) => ({ "@type": "CollegeOrUniversity", name: n })),
