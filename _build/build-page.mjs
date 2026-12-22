@@ -21,6 +21,7 @@ const LNAME = { en: "English", vi: "Tiếng Việt", es: "Español", ko: "한국
 const UI = {};
 const ui = (l) => (UI[l] ||= JSON.parse(readFileSync(P(`./i18n/ui/${l}.json`), "utf8")));
 const M = JSON.parse(readFileSync(P("./manifest.json"), "utf8"));
+const GOOGLE = { rating: "4.9", count: 305 }; // số dự phòng (Google Business Profile, 22/12/2026)
 const HDR = Object.fromEntries(["en", "es", "ko", "zh", "ja", "vi"].map((l) => [l, readFileSync(P(`./header/${l}.html`), "utf8").trim()]));
 const FTR = Object.fromEntries(["en", "es", "ko", "zh", "ja", "vi"].map((l) => [l, readFileSync(P(`./header/footer-${l}.html`), "utf8").trim()]));
 const FOOT_CSS = readFileSync(P("./header/footer.css"), "utf8").trim();
@@ -110,7 +111,7 @@ const leadHtml = (txt) => {
   if (impDigits.length > 3) wrap(new RegExp(`(?<![\\d.,])${impDigits.slice(0, -3)}[.,]?${impDigits.slice(-3)}(?!\\d)`), "implants");
   return out;
 };
-const t = (s) => esc(s).replace(/\{(\w+)\}/g, (m, k) => (k === "n" ? "<span data-count>264</span>" : V2[k] !== undefined ? esc(V2[k]) : m));
+const t = (s) => esc(s).replace(/\{(\w+)\}/g, (m, k) => (k === "n" ? `<span data-count>${GOOGLE.count}</span>` : V2[k] !== undefined ? esc(V2[k]) : m));
 const tp = (s) => s.replace(/\{(\w+)\}/g, (m, k) => (V2[k] !== undefined ? V2[k] : m));
 const js = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
 const primary = isVI ? ZALO : waHref;
@@ -204,7 +205,14 @@ const la = (l, cur) => `<a href="${linkUrl(l, D.slug)}" lang="${HL[l]}" hreflang
 // Footer web chính: hàng ngôn ngữ như web chính (web VI: "Tiếng Việt" không phải link), trỏ sang trang bác sĩ cùng ngôn ngữ.
 const LNF = { ...LN, zh: "中文" };
 const FOOTER = FTR[lang].replace("{{WA}}", esc(waHref)).replace("{{LANG_FOOT}}", LORD.map((l) => l === lang && isVI ? `<span lang="vi" aria-current="true">${LNF[l]}</span>` : `<a href="${linkUrl(l, D.slug)}" hreflang="${HL[l]}" lang="${HL[l]}"${l === lang ? ` aria-current="page"` : ""}>${LNF[l]}</a>`).join("\n"));
-const HEADER = HDR[lang].replace("{{LANG_PANEL}}", LORD.filter((l) => l !== lang).map((l) => la(l)).join(""))
+// Huy hiệu Google trong header chép từ web chính là số tĩnh → gắn data-rating/data-count để script cuối trang cập nhật từ lead.greenfield.clinic (lỗi mạng thì hiện số dự phòng GOOGLE).
+const liveRating = (h) => {
+  let n = 0;
+  const out = h.replace(/(<a class="gfh-rating[^>]*>.*?)<b>[\d.]+<\/b><small>([^<]*?)\d+([^<]*)<\/small>/gs, (_, a, b, c) => (n++, `${a}<b data-rating>${GOOGLE.rating}</b><small>${b}<span data-count>${GOOGLE.count}</span>${c}</small>`));
+  if (n !== 2) throw new Error(`header ${lang}: gắn được ${n}/2 huy hiệu Google`);
+  return out;
+};
+const HEADER = liveRating(HDR[lang]).replace("{{LANG_PANEL}}", LORD.filter((l) => l !== lang).map((l) => la(l)).join(""))
   .replace("{{LANG_MOB}}", LORD.map((l) => la(l, l === lang)).join("")).replace("{{WA}}", esc(waHref));
 const others = ORDER.filter((k) => k !== D.key).map((k) => doc(k, lang));
 const I_CHK = `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`, I_R = `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>`, I_L = `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>`;

@@ -14,7 +14,7 @@ python3 -m http.server 8765  # mở http://localhost:8765/  (_harness.html = xem
 ## Khác gì so với trang đang chạy
 
 **Khung giống greenfield.clinic**
-- Header nền rêu `#16261E`, logo trắng, menu Services / Results / About / Contact (trỏ về greenfield.clinic), huy hiệu ★ 5.0 / số đánh giá Google lấy sống từ `lead.greenfield.clinic/api/public/google-rating` (lỗi thì hiện 5.0 / 264), nút vàng "Free consultation".
+- Header nền rêu `#16261E`, logo trắng, menu Services / Results / About / Contact (trỏ về greenfield.clinic), huy hiệu ★ điểm / số đánh giá Google lấy sống từ `lead.greenfield.clinic/api/public/google-rating` (lỗi thì hiện số dự phòng `GOOGLE` trong build-page.mjs), nút vàng "Free consultation".
 - Thanh mục trong trang dính dưới header: About · Expertise · Cases · Reviews · Your trip · FAQs.
 - Footer 4 cột y như web chính + dòng pháp lý (công ty, mã số thuế, Privacy Policy, Terms, Cookie settings). Nút WhatsApp nổi trên điện thoại.
 - Hệ chữ chung: Cormorant Garamond (H1/H2, dòng nhấn nghiêng) + Be Vietnam Pro, đúng 8 bậc cỡ 12·14·16·18·20·30·40·56; tự host font (latin + vietnamese, woff2, preload 2 file).
