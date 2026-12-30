@@ -99,7 +99,9 @@ const V2 = { short: D.short, name: D.name, nick: D.nick, jobTitle: D.jobTitle };
    lỗi / thiếu thì GIỮ số tĩnh. Meta description, JSON-LD và ảnh OG giữ số tĩnh (máy quét báo khi lệch). */
 const FACT = (m) => `doctor.${PUB[D.key].factId}.${m}`;
 /* pinned (public-doctors.json, 11/11/2026): số ghim tĩnh theo owner → không gắn data-gf-fact, script OS không ghi đè. */
-const factAttr = (m) => ((PUB[D.key].pinned ?? []).includes(m) ? "" : ` data-gf-fact="${FACT(m)}"`);
+/* yearsBase (30/12/2026): số năm ghim tự cộng +1 mỗi năm sau năm mốc (giờ Việt Nam); HTML giữ số của năm mốc. */
+const YB = (PUB[D.key].pinned ?? []).includes("years") ? PUB[D.key].yearsBase : undefined;
+const factAttr = (m) => ((PUB[D.key].pinned ?? []).includes(m) ? (m === "years" && YB ? ` data-gf-years-base="${YB}"` : "") : ` data-gf-fact="${FACT(m)}"`);
 const statMetric = (i) => ({ Experience: "years", Implant: "implants" })[DES[D.key].trust.stats[i].k];
 /** Lead: bọc số năm / số implant (nếu có trong câu) bằng <span data-gf-fact>; chỉ lần xuất hiện đầu. */
 const leadHtml = (txt) => {
@@ -769,7 +771,8 @@ document.addEventListener("click",onWa,true);document.addEventListener("auxclick
 <script>/* Menu điện thoại, chọn ngôn ngữ, so sánh trước/sau, lời khen xoay vòng, hiện dần khi cuộn. */
 (function(){
 try{fetch("https://lead.greenfield.clinic/api/public/google-rating").then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.count)return;document.querySelectorAll("[data-count]").forEach(function(e){e.textContent=j.count});document.querySelectorAll("[data-rating]").forEach(function(e){e.textContent=j.ratingText||"5.0"});}).catch(function(){});}catch(e){}
-try{fetch("https://os.greenfield.clinic/api/public/facts").then(function(r){return r.ok?r.json():null}).then(function(j){var f=j&&j.facts;if(!f||typeof f!=="object")return;var dot=/^(vi|es)/.test(document.documentElement.lang);document.querySelectorAll("[data-gf-fact]").forEach(function(e){var x=f[e.getAttribute("data-gf-fact")],n=x&&x.number;if(typeof n!=="number"||n!==Math.floor(n)||n<1||n>1000000)return;var t=e.textContent.replace(/\\d[\\d.,]*/,String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g,dot?".":","));if(x.plus===false)t=t.replace("+","");e.textContent=t;});}).catch(function(){});}catch(e){}
+try{fetch("https://os.greenfield.clinic/api/public/facts").then(function(r){return r.ok?r.json():null}).then(function(j){var f=j&&j.facts;if(!f||typeof f!=="object")return;var dot=/^(vi|es)/.test(document.documentElement.lang);document.querySelectorAll("[data-gf-fact]").forEach(function(e){var x=f[e.getAttribute("data-gf-fact")],n=x&&x.number;if(typeof n!=="number"||n!==Math.floor(n)||n<1||n>1000000)return;var t=e.textContent.replace(/\\d[\\d.,]*/,String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g,dot?".":","));if(x.plus===false)t=t.replace("+","");e.textContent=t;});}).catch(function(){});}catch(e){}${YB ? `
+try{var yNow=new Date(Date.now()+252e5).getUTCFullYear();document.querySelectorAll("[data-gf-years-base]").forEach(function(e){var d=yNow-Number(e.getAttribute("data-gf-years-base"));if(d>0&&d<60)e.textContent=e.textContent.replace(/\\d+/,function(n){return Number(n)+d;});});}catch(e){}` : ""}
 var C=${js(casesData)},TL=${js({ b: T.cases.beforeAlt, a: T.cases.afterAlt, n: U.caseLabel })},i=0,ba=document.getElementById("ba"),rng=ba.querySelector("input");
 rng.addEventListener("input",function(){ba.style.setProperty("--pos",rng.value+"%")});
 function setPic(p,d,alt){var s=p.querySelectorAll("source");s[0].srcset=d.a;s[1].srcset=d.w;var im=p.querySelector("img");im.src=d.s;im.alt=alt;}
